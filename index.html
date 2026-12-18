@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ApplePie — Owner</title>
+  <style>
+    :root {
+      --bg: #faf8f7;
+      --surface: #ffffff;
+      --surface-2: #f3eeec;
+      --border: #e4dad7;
+      --border-strong: #d3c4c0;
+      --text: #1e1618;
+      --muted: #766468;
+      --wine: #7a1c2d;
+      --wine-hover: #611422;
+      --wine-soft: #f6eaec;
+      --wine-border: #d8b2b9;
+      --code-bg: #231a1c;
+      --code-head: #2e2225;
+      --code-text: #f3ecee;
+      --ok: #2d6a4f;
+      --err: #9e2a2b;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Entry / Login Screen */
+    .gate {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: var(--bg);
+    }
+    .gate.hidden { display: none; }
+    .gate-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 28px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .gate-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--wine);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+    .gate-title { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; }
+    .gate-sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .gate-err {
+      display: none;
+      background: var(--wine-soft);
+      border: 1px solid var(--wine-border);
+      color: var(--wine);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .gate-err.show { display: block; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+      font-family: inherit;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--wine);
+      background: var(--surface);
+    }
+    .field input[readonly] {
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 5px;
+      line-height: 1.45;
+    }
+
+    .send-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--wine);
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .send-btn:hover { background: var(--wine-hover); }
+    .send-btn.stop { background: #3b2d30; }
+    .send-btn.stop:hover { background: #261d1f; }
+    .send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .gate-btn { width: 100%; padding: 11px; }
+
+    /* Main App */
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 940px;
+      margin: 0 auto;
+      background: var(--bg);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .app.hidden { display: none; }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .brand-info { min-width: 0; }
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text);
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      display: inline-block;
+    }
+    .status-dot.ok { background: var(--ok); }
+    .status-dot.err { background: var(--err); }
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .proto-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: var(--wine);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-ghost:hover {
+      background: var(--wine-soft);
+      border-color: var(--wine-border);
+      color: var(--wine);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
+
+    .chip-select, .chip-toggle {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      outline: none;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+    .chip-select:hover, .chip-toggle:hover { border-color: var(--wine-border); }
+    .chip-toggle.active {
+      border-color: var(--wine);
+      background: var(--wine-soft);
+      color: var(--wine);
+      font-weight: 600;
+    }
+    .chip-toggle.private-on {
+      border-color: var(--wine);
+      background: var(--wine);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    #chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 18px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .welcome {
+      margin: auto 0;
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+    }
+    .welcome-mark {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: var(--wine);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: 0.05em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .welcome h2 {
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .welcome p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      max-width: 440px;
+      margin: 0 auto 20px;
+    }
+    .quick-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    .quick-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .quick-btn:hover {
+      border-color: var(--wine);
+      background: var(--wine-soft);
+      color: var(--wine);
+    }
+
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
+      gap: 4px;
+      animation: fadeUp 0.14s ease-out;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.assistant { align-self: flex-start; align-items: flex-start; }
+
+    .bubble {
+      padding: 11px 15px;
+      border-radius: var(--radius);
+      font-size: 14.5px;
+      line-height: 1.65;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .msg-row.user .bubble {
+      background: var(--wine);
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-row.assistant .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .bubble code {
+      background: var(--surface-2);
+      color: var(--wine);
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+    }
+    .msg-row.user .bubble code {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+    }
+
+    .code-wrap {
+      margin: 9px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #35272a;
+      background: var(--code-bg);
+      color: var(--code-text);
+      white-space: normal;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 11px;
+      background: var(--code-head);
+      font-size: 11px;
+      color: #c5b4b8;
+    }
+    .code-copy {
+      background: transparent;
+      border: 1px solid #523d42;
+      color: #f3ecee;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .code-copy:hover { background: var(--wine); border-color: var(--wine); }
+    .code-wrap pre {
+      padding: 11px 13px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      white-space: pre;
+    }
+
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .meta-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 5px;
+    }
+    .meta-btn:hover { color: var(--wine); background: var(--wine-soft); }
+
+    .cursor::after {
+      content: "";
+      display: inline-block;
+      width: 7px;
+      height: 14px;
+      background: var(--wine);
+      vertical-align: -2px;
+      animation: blink 0.8s infinite;
+      margin-left: 3px;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .composer {
+      padding: 11px 16px calc(13px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .composer-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 8px 10px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .composer-box:focus-within {
+      border-color: var(--wine);
+      background: var(--surface);
+    }
+    #input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14.5px;
+      line-height: 1.5;
+      resize: none;
+      max-height: 160px;
+      outline: none;
+      font-family: inherit;
+      padding: 4px 3px;
+    }
+    #input::placeholder { color: #9c8c90; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 22, 24, 0.48);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 18px;
+      max-height: 82dvh;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal h3 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+    }
+    .mem-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+    .mem-tag {
+      display: inline-block;
+      font-size: 10.5px;
+      background: var(--wine-soft);
+      color: var(--wine);
+      border: 1px solid var(--wine-border);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 700;
+      margin-right: 6px;
+    }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+
+    @media (max-width: 640px) {
+      .app { border-left: none; border-right: none; }
+      .msg-row { max-width: 92%; }
+      .brand-sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 소유자 전용 입장 화면 (GitHub 코드에 서버 주소 미포함) -->
+  <section id="gate" class="gate">
+    <form id="gateForm" class="gate-card">
+      <div class="gate-head">
+        <div class="logo">AP</div>
+        <div>
+          <div class="gate-title">애플파이 소유자 로그인</div>
+          <div class="gate-sub">프로토콜 실행 및 개인 기억 전용 페이지</div>
+        </div>
+      </div>
+
+      <div id="gateErr" class="gate-err"></div>
+
+      <div class="field">
+        <label for="gateUser">아이디</label>
+        <input id="gateUser" type="text" value="baeeuijin" required autocomplete="username" />
+      </div>
+
+      <div class="field">
+        <label for="gateUrl">서버 주소</label>
+        <input id="gateUrl" type="url" placeholder="https://your-server-address:8443" required />
+        <div class="field-hint">
+          이 브라우저에만 로컬 저장되며 소스코드에는 기록되지 않습니다.
+        </div>
+      </div>
+
+      <button id="gateSubmit" class="send-btn gate-btn" type="submit">연결 및 입장</button>
+    </form>
+  </section>
+
+  <!-- 메인 채팅 화면 -->
+  <div id="app" class="app hidden">
+    <header>
+      <div class="brand">
+        <div class="logo">AP</div>
+        <div class="brand-info">
+          <div class="brand-title">
+            애플파이
+            <span id="statusDot" class="status-dot" title="서버 연결 상태"></span>
+          </div>
+          <div id="statusText" class="brand-sub">연결 확인 중...</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="user-pill">
+          <span id="activeUserLabel">baeeuijin</span>
+          <span class="proto-badge">PRO</span>
+        </div>
+        <button class="btn-ghost" id="memBtn">기억</button>
+        <button class="btn-ghost" id="clearBtn">초기화</button>
+        <button class="btn-ghost" id="logoutBtn">연결 변경</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <select id="lengthSelect" class="chip-select" aria-label="답변 길이">
+        <option value="short">길이: 짧게</option>
+        <option value="normal" selected>길이: 보통</option>
+        <option value="long">길이: 길게</option>
+        <option value="essay">길이: 장문</option>
+      </select>
+
+      <select id="webSelect" class="chip-select" aria-label="웹 검색">
+        <option value="auto" selected>웹검색: 자동</option>
+        <option value="on">웹검색: 항상</option>
+        <option value="off">웹검색: 끄기</option>
+      </select>
+
+      <button id="protoToggle" class="chip-toggle active" type="button">프로토콜: ON</button>
+      <button id="privateToggle" class="chip-toggle" type="button" title="켜면 공용 모델 학습 추출에서 제외됩니다">비공개: OFF</button>
+      <button id="streamToggle" class="chip-toggle active" type="button">스트리밍: ON</button>
+    </div>
+
+    <main id="chat">
+      <div class="welcome" id="welcomeBox">
+        <div class="welcome-mark">AP</div>
+        <h2>애플파이 (ApplePie)</h2>
+        <p>
+          소유자 전용 에이전트 공간입니다.<br />
+          일상 대화, 코딩, 실시간 웹 검색, 개인 기억, 파이썬 프로토콜 실행을 지원합니다.
+        </p>
+        <div class="quick-grid">
+          <button class="quick-btn" data-prompt="안녕! 네 소개를 간단히 해줘.">자기소개</button>
+          <button class="quick-btn" data-prompt="오늘 최신 IT 뉴스 핵심만 알려줘.">최신 IT 뉴스 검색</button>
+          <button class="quick-btn" data-prompt="파이썬으로 CSV 중복 제거하는 깔끔한 코드 짜줘.">파이썬 코드 작성</button>
+          <button class="quick-btn" data-prompt="실행 가능한 프로토콜 목록이 뭐가 있어?">프로토콜 확인</button>
+        </div>
+      </div>
+    </main>
+
+    <div class="composer">
+      <div class="composer-box">
+        <textarea id="input" rows="1" placeholder="메시지 입력 (Enter 전송 / Shift+Enter 줄바꿈 / /web, /remember 지원)"></textarea>
+        <button id="sendBtn" class="send-btn" type="button">전송</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 기억 모달 -->
+  <div id="memModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>
+        <span id="memModalTitle">장기 기억</span>
+        <button class="btn-ghost" id="closeMem">닫기</button>
+      </h3>
+      <div class="modal-body">
+        <div style="display:flex; gap:6px;">
+          <input id="newFactInput" type="text" placeholder="기억해둘 사실 입력" style="flex:1; background:var(--bg); border:1px solid var(--border-strong); border-radius:9px; color:var(--text); padding:8px 10px; font-size:12.5px; outline:none;" />
+          <button class="send-btn" id="addFactBtn" style="padding:8px 13px; font-size:12.5px;">저장</button>
+        </div>
+        <div id="memList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 수정 피드백(/bad) 모달 -->
+  <div id="fbModal" class="modal-backdrop">
+    <div class="modal">
+      <h3>
+        <span>답변 수정 피드백 (DPO)</span>
+        <button class="btn-ghost" id="closeFb">닫기</button>
+      </h3>
+      <div class="modal-body">
+        <div class="field">
+          <label>원래 질문</label>
+          <input id="fbPrompt" type="text" readonly />
+        </div>
+        <div class="field">
+          <label for="fbChosen">원하는 모범 답변</label>
+          <textarea id="fbChosen" rows="4" placeholder="원하는 모범 답변을 입력해 주세요..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="send-btn" id="submitFbBtn">피드백 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const OWNER_ID = "baeeuijin";
+    const STORAGE_URL_KEY = "applepie_owner_api_url";
+    const STORAGE_USER_KEY = "applepie_owner_user_id";
+
+    function normalizeBaseUrl(raw) {
+      let u = (raw || "").trim();
+      if (!u) return "";
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      u = u.replace(/\/+(translate|chat\/stream|chat|health|share)\/?$/i, "");
+      return u.replace(/\/+$/, "");
+    }
+
+    const state = {
+      apiBase: normalizeBaseUrl(localStorage.getItem(STORAGE_URL_KEY) || ""),
+      userId: localStorage.getItem(STORAGE_USER_KEY) || OWNER_ID,
+      history: [],
+      enableProtocols: true,
+      privateMode: false,
+      useStream: true,
+      abortCtrl: null,
+      fbTarget: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const gateEl = $("gate");
+    const appEl = $("app");
+    const gateErr = $("gateErr");
+    const gateUrl = $("gateUrl");
+    const gateUser = $("gateUser");
+    const gateSubmit = $("gateSubmit");
+    const chatEl = $("chat");
+    const inputEl = $("input");
+    const sendBtn = $("sendBtn");
+    const protoToggle = $("protoToggle");
+    const privateToggle = $("privateToggle");
+    const streamToggle = $("streamToggle");
+    const lengthSelect = $("lengthSelect");
+    const webSelect = $("webSelect");
+
+    function showGateError(msg) {
+      if (!msg) {
+        gateErr.textContent = "";
+        gateErr.classList.remove("show");
+      } else {
+        gateErr.textContent = msg;
+        gateErr.classList.add("show");
+      }
+    }
+
+    function openGate() {
+      gateUser.value = state.userId || OWNER_ID;
+      gateUrl.value = state.apiBase || "";
+      showGateError("");
+      appEl.classList.add("hidden");
+      gateEl.classList.remove("hidden");
+    }
+
+    function enterApp(healthData) {
+      $("activeUserLabel").textContent = state.userId;
+      $("statusDot").className = "status-dot ok";
+      $("statusText").textContent = `연결됨 · ${(healthData && healthData.device) || "server"}`;
+      gateEl.classList.add("hidden");
+      appEl.classList.remove("hidden");
+    }
+
+    async function verifyAndEnter(url, uid) {
+      const cleanUrl = normalizeBaseUrl(url);
+      const cleanUid = (uid || "").trim();
+      if (!cleanUid) {
+        showGateError("아이디를 입력해 주세요.");
+        return false;
+      }
+      if (!cleanUrl) {
+        showGateError("서버 주소를 입력해 주세요.");
+        return false;
+      }
+
+      showGateError("");
+      gateSubmit.disabled = true;
+      gateSubmit.textContent = "서버 연결 확인 중...";
+      try {
+        const res = await fetch(`${cleanUrl}/health`, { method: "GET" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        state.apiBase = cleanUrl;
+        state.userId = cleanUid;
+        localStorage.setItem(STORAGE_URL_KEY, cleanUrl);
+        localStorage.setItem(STORAGE_USER_KEY, cleanUid);
+        enterApp(data);
+        return true;
+      } catch (e) {
+        showGateError(`서버에 연결할 수 없습니다 (${e.message}). 주소와 서버 실행 상태, Tailscale 연결을 확인해 주세요.`);
+        return false;
+      } finally {
+        gateSubmit.disabled = false;
+        gateSubmit.textContent = "연결 및 입장";
+      }
+    }
+
+    $("gateForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      verifyAndEnter(gateUrl.value, gateUser.value);
+    });
+
+    function escapeHtml(s) {
+      return (s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMarkdown(text) {
+      const codeBlocks = [];
+      let safe = (text || "").replace(/```([a-zA-Z0-9_+-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const cleanCode = code.replace(/\n$/, "");
+        codeBlocks.push(
+          `<div class="code-wrap"><div class="code-head"><span>${escapeHtml(lang || "code")}</span>` +
+          `<button class="code-copy" type="button" onclick="copyCode(this)">복사</button></div>` +
+          `<pre>${escapeHtml(cleanCode)}</pre></div>`
+        );
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      safe = escapeHtml(safe);
+      safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
+      safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      safe = safe.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => codeBlocks[Number(idx)]);
+      return safe;
+    }
+
+    window.copyCode = function (btn) {
+      const pre = btn.closest(".code-wrap").querySelector("pre");
+      navigator.clipboard.writeText(pre.textContent || "").then(() => {
+        btn.textContent = "복사됨";
+        setTimeout(() => (btn.textContent = "복사"), 1200);
+      });
+    };
+
+    function scrollToBottom() { chatEl.scrollTop = chatEl.scrollHeight; }
+    function hideWelcome() { const w = $("welcomeBox"); if (w) w.remove(); }
+
+    function appendMessage(role, text, metaText = "", userPromptForFb = "") {
+      hideWelcome();
+      const row = document.createElement("div");
+      row.className = `msg-row ${role}`;
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      if (role === "assistant") bubble.innerHTML = renderMarkdown(text);
+      else bubble.textContent = text;
+      row.appendChild(bubble);
+
+      const meta = document.createElement("div");
+      meta.className = "msg-meta";
+      const metaSpan = document.createElement("span");
+      metaSpan.textContent = metaText;
+      meta.appendChild(metaSpan);
+
+      if (role === "assistant") {
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "meta-btn";
+        copyBtn.textContent = "복사";
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(bubble.dataset.raw || bubble.textContent || "");
+          copyBtn.textContent = "복사됨";
+          setTimeout(() => (copyBtn.textContent = "복사"), 1200);
+        };
+        meta.appendChild(copyBtn);
+
+        const fbBtn = document.createElement("button");
+        fbBtn.className = "meta-btn";
+        fbBtn.textContent = "수정 피드백";
+        fbBtn.onclick = () => openFeedbackModal(userPromptForFb, bubble.dataset.raw || bubble.textContent || "");
+        meta.appendChild(fbBtn);
+      }
+
+      row.appendChild(meta);
+      chatEl.appendChild(row);
+      scrollToBottom();
+      return { row, bubble, metaSpan };
+    }
+
+    async function sendMessage(overrideText = null) {
+      if (state.abortCtrl) { state.abortCtrl.abort(); return; }
+      let rawMsg = (overrideText !== null ? overrideText : inputEl.value).trim();
+      if (!rawMsg) return;
+
+      if (overrideText === null) {
+        inputEl.value = "";
+        inputEl.style.height = "auto";
+      }
+
+      if (rawMsg === "/clear") { clearChat(); return; }
+      if (rawMsg.startsWith("/remember ")) {
+        const fact = rawMsg.slice("/remember ".length).trim();
+        await saveFact(fact);
+        appendMessage("assistant", `[${state.userId}] 기억에 저장했습니다: "${fact}"`, "기억 저장");
+        return;
+      }
+
+      let turnWeb = webSelect.value;
+      if (rawMsg.startsWith("/web ")) {
+        rawMsg = rawMsg.slice("/web ".length).trim();
+        turnWeb = "on";
+      }
+
+      appendMessage("user", rawMsg, `${state.userId}${state.privateMode ? " · 비공개" : ""}`);
+      const aiMsg = appendMessage("assistant", "", "생성 중...", rawMsg);
+      aiMsg.bubble.classList.add("cursor");
+
+      const payload = {
+        message: rawMsg,
+        user_id: state.userId,
+        allow_global_train: state.privateMode ? false : null,
+        history: state.history.slice(-8),
+        length_mode: lengthSelect.value,
+        use_memory: true,
+        use_web: turnWeb,
+        enable_protocols: state.enableProtocols,
+      };
+
+      const ctrl = new AbortController();
+      state.abortCtrl = ctrl;
+      sendBtn.textContent = "중지";
+      sendBtn.classList.add("stop");
+
+      const t0 = performance.now();
+      let fullReply = "";
+
+      try {
+        if (state.useStream) {
+          const res = await fetch(`${state.apiBase}/chat/stream`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal,
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            fullReply += decoder.decode(value, { stream: true });
+            aiMsg.bubble.dataset.raw = fullReply;
+            aiMsg.bubble.innerHTML = renderMarkdown(fullReply);
+            scrollToBottom();
+          }
+          fullReply += decoder.decode();
+        } else {
+          const res = await fetch(`${state.apiBase}/chat`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+            signal: ctrl.signal,
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          fullReply = (data.reply || "").trim();
+        }
+
+        const sec = ((performance.now() - t0) / 1000).toFixed(2);
+        aiMsg.bubble.dataset.raw = fullReply;
+        aiMsg.bubble.innerHTML = renderMarkdown(fullReply || "(빈 응답)");
+        aiMsg.metaSpan.textContent = `${sec}초 · 웹=${turnWeb}`;
+
+        if (fullReply.trim()) {
+          state.history.push({ user: rawMsg, assistant: fullReply.trim() });
+          if (state.history.length > 10) state.history = state.history.slice(-10);
+        }
+      } catch (err) {
+        if (err.name === "AbortError") {
+          aiMsg.metaSpan.textContent = "사용자 중지됨";
+        } else {
+          $("statusDot").className = "status-dot err";
+          aiMsg.bubble.textContent = `[연결 오류] ${err.message}\n우측 상단 '연결 변경'에서 서버 주소와 실행 상태를 확인해 주세요.`;
+          aiMsg.metaSpan.textContent = "오류";
+        }
+      } finally {
+        aiMsg.bubble.classList.remove("cursor");
+        state.abortCtrl = null;
+        sendBtn.textContent = "전송";
+        sendBtn.classList.remove("stop");
+        scrollToBottom();
+      }
+    }
+
+    function clearChat() {
+      state.history = [];
+      chatEl.innerHTML = "";
+      appendMessage("assistant", `현재 세션 대화 맥락을 비웠습니다. (${state.userId}의 장기 기억은 유지됩니다.)`, "초기화");
+    }
+
+    async function saveFact(fact) {
+      if (!fact) return;
+      const res = await fetch(`${state.apiBase}/memory/remember`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: state.userId, fact }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadMemories() {
+      $("memModalTitle").textContent = `${state.userId} 장기 기억`;
+      const listEl = $("memList");
+      listEl.innerHTML = `<div class="mem-item" style="color:var(--muted);">불러오는 중...</div>`;
+      try {
+        const res = await fetch(`${state.apiBase}/memory?user_id=${encodeURIComponent(state.userId)}&limit=30`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        const items = (d.items || []).slice().reverse();
+        if (!items.length) {
+          listEl.innerHTML = `<div class="mem-item" style="color:var(--muted);">아직 저장된 기억이 없습니다.</div>`;
+          return;
+        }
+        listEl.innerHTML = items.map((it) => {
+          const isFact = it.kind === "fact";
+          const txt = isFact ? it.fact : `Q: ${it.user || ""}\nA: ${it.assistant || ""}`;
+          return `<div class="mem-item"><span class="mem-tag">${isFact ? "사실" : "대화"}</span>${escapeHtml(txt).replace(/\n/g, "<br>")}</div>`;
+        }).join("");
+      } catch (e) {
+        listEl.innerHTML = `<div class="mem-item" style="color:var(--err);">기억 조회 실패: ${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function openFeedbackModal(promptText, rejectedText) {
+      state.fbTarget = { prompt: promptText, rejected: rejectedText };
+      $("fbPrompt").value = promptText || "";
+      $("fbChosen").value = "";
+      $("fbModal").classList.add("open");
+    }
+
+    sendBtn.addEventListener("click", () => sendMessage());
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendMessage(); }
+    });
+    inputEl.addEventListener("input", () => {
+      inputEl.style.height = "auto";
+      inputEl.style.height = Math.min(160, inputEl.scrollHeight) + "px";
+    });
+
+    protoToggle.addEventListener("click", () => {
+      state.enableProtocols = !state.enableProtocols;
+      protoToggle.classList.toggle("active", state.enableProtocols);
+      protoToggle.textContent = state.enableProtocols ? "프로토콜: ON" : "프로토콜: OFF";
+    });
+    privateToggle.addEventListener("click", () => {
+      state.privateMode = !state.privateMode;
+      privateToggle.classList.toggle("private-on", state.privateMode);
+      privateToggle.textContent = state.privateMode ? "비공개: ON" : "비공개: OFF";
+    });
+    streamToggle.addEventListener("click", () => {
+      state.useStream = !state.useStream;
+      streamToggle.classList.toggle("active", state.useStream);
+      streamToggle.textContent = state.useStream ? "스트리밍: ON" : "스트리밍: OFF";
+    });
+
+    $("clearBtn").addEventListener("click", clearChat);
+    $("logoutBtn").addEventListener("click", openGate);
+
+    $("memBtn").addEventListener("click", () => { $("memModal").classList.add("open"); loadMemories(); });
+    $("closeMem").addEventListener("click", () => $("memModal").classList.remove("open"));
+    $("addFactBtn").addEventListener("click", async () => {
+      const val = $("newFactInput").value.trim();
+      if (!val) return;
+      try { await saveFact(val); $("newFactInput").value = ""; loadMemories(); }
+      catch (e) { alert("기억 저장 실패: " + e.message); }
+    });
+
+    $("closeFb").addEventListener("click", () => $("fbModal").classList.remove("open"));
+    $("submitFbBtn").addEventListener("click", async () => {
+      const chosen = $("fbChosen").value.trim();
+      if (!chosen || !state.fbTarget) return;
+      try {
+        const res = await fetch(`${state.apiBase}/feedback`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            user_id: state.userId,
+            prompt: state.fbTarget.prompt,
+            chosen,
+            rejected: state.fbTarget.rejected,
+          }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        $("fbModal").classList.remove("open");
+        appendMessage("assistant", "피드백을 저장했습니다. 다음 DPO 학습 시 반영됩니다.", "피드백 완료");
+      } catch (e) {
+        alert("피드백 저장 실패: " + e.message);
+      }
+    });
+
+    document.querySelectorAll(".quick-btn").forEach((btn) => {
+      btn.addEventListener("click", () => sendMessage(btn.dataset.prompt));
+    });
+
+    // 저장된 서버 주소가 있으면 자동 재연결, 없으면 입장 화면 표시
+    if (state.apiBase) {
+      verifyAndEnter(state.apiBase, state.userId).then((ok) => { if (!ok) openGate(); });
+    } else {
+      openGate();
+    }
+  </script>
+</body>
+</html>
