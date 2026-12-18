@@ -7,10 +7,11 @@
   <style>
     :root {
       --bg: #f8f5f3;
+      --sidebar-bg: #f3eeeb;
       --paper: #ffffff;
-      --subtle: #f1ebe8;
-      --line: #e6deda;
-      --line-strong: #d4c8c3;
+      --subtle: #eee7e3;
+      --line: #e4dcd7;
+      --line-strong: #d3c7c1;
       --ink: #1b1416;
       --ink-2: #524447;
       --muted: #847478;
@@ -50,7 +51,7 @@
       padding: calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));
       background: var(--bg);
       overflow-y: auto;
-      z-index: 40;
+      z-index: 50;
     }
     .gate.hidden { display: none; }
 
@@ -79,12 +80,7 @@
       color: var(--ink);
       margin-top: 6px;
     }
-    .gate-sub {
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-      margin-top: 4px;
-    }
+    .gate-sub { font-size: 13px; color: var(--muted); line-height: 1.5; margin-top: 4px; }
     .gate-err {
       display: none;
       background: var(--wine-tint);
@@ -98,32 +94,21 @@
     .gate-err.show { display: block; }
 
     .field { display: flex; flex-direction: column; gap: 6px; }
-    .field label {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-2);
-    }
-    .field input, .field textarea, .field select {
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink-2); }
+    .field input, .field textarea {
       width: 100%;
       background: var(--bg);
       border: 1px solid var(--line-strong);
       border-radius: 7px;
       color: var(--ink);
       padding: 11px 12px;
-      font-size: 16px; /* iOS Safari 자동 확대 방지 */
+      font-size: 16px;
       outline: none;
       appearance: none;
       -webkit-appearance: none;
     }
-    .field input:focus, .field textarea:focus, .field select:focus {
-      border-color: var(--wine);
-      background: var(--paper);
-    }
-    .field-hint {
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .field input:focus, .field textarea:focus { border-color: var(--wine); background: var(--paper); }
+    .field-hint { font-size: 11.5px; color: var(--muted); line-height: 1.45; }
 
     .btn-primary {
       border: none;
@@ -132,7 +117,7 @@
       color: #ffffff;
       font-size: 14px;
       font-weight: 600;
-      padding: 12px 16px;
+      padding: 11px 16px;
       cursor: pointer;
       transition: background 0.14s;
     }
@@ -150,27 +135,176 @@
       font-weight: 500;
       cursor: pointer;
     }
-    .btn-line:hover {
-      border-color: var(--wine);
-      color: var(--wine);
-    }
+    .btn-line:hover { border-color: var(--wine); color: var(--wine); }
 
-    /* Main Shell */
-    .app {
+    /* Two-column Workspace */
+    .workspace {
       display: flex;
-      flex-direction: column;
       height: 100dvh;
       width: 100%;
-      max-width: 780px;
-      margin: 0 auto;
-      background: var(--paper);
-      border-left: 1px solid var(--line);
-      border-right: 1px solid var(--line);
       overflow: hidden;
+      background: var(--bg);
     }
-    .app.hidden { display: none; }
+    .workspace.hidden { display: none; }
 
-    /* Minimal Header */
+    /* Left Conversation Sidebar */
+    .sidebar {
+      width: 264px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--line);
+      height: 100%;
+      transition: transform 0.2s ease, margin-left 0.2s ease;
+      z-index: 35;
+    }
+    .sidebar.collapsed { margin-left: -264px; }
+
+    .sidebar-top {
+      padding: calc(12px + env(safe-area-inset-top)) 12px 10px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .new-chat-btn {
+      width: 100%;
+      border: 1px solid var(--wine);
+      background: var(--wine);
+      color: #ffffff;
+      border-radius: 7px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .new-chat-btn:hover { background: var(--wine-dark); }
+
+    .search-input {
+      width: 100%;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 16px;
+      color: var(--ink);
+      outline: none;
+    }
+    .search-input::placeholder { color: var(--muted); font-size: 12.5px; }
+    .search-input:focus { border-color: var(--wine); }
+
+    .chat-list-head {
+      padding: 10px 14px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .chat-list {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 8px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .chat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 10px;
+      border-radius: 7px;
+      border-left: 2.5px solid transparent;
+      cursor: pointer;
+      transition: background 0.12s;
+      min-width: 0;
+    }
+    .chat-item:hover { background: var(--subtle); }
+    .chat-item.active {
+      background: var(--paper);
+      border-left-color: var(--wine);
+    }
+
+    .chat-item-main { min-width: 0; flex: 1; }
+    .chat-item-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-item.active .chat-item-title { color: var(--wine); font-weight: 600; }
+    .chat-item-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .chat-item-acts {
+      display: flex;
+      gap: 2px;
+      flex-shrink: 0;
+      opacity: 0.65;
+    }
+    .chat-item:hover .chat-item-acts,
+    .chat-item.active .chat-item-acts { opacity: 1; }
+
+    .mini-act {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 3px 5px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .mini-act:hover { background: var(--wine-tint); color: var(--wine); }
+
+    .chat-empty-note {
+      padding: 16px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .sidebar-foot {
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(27, 20, 22, 0.42);
+      z-index: 30;
+    }
+    .sidebar-backdrop.open { display: block; }
+
+    /* Right Main Chat Pane */
+    .main-pane {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--paper);
+    }
+
     header {
       flex-shrink: 0;
       display: flex;
@@ -183,12 +317,7 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .wordmark {
       font-size: 15px;
       font-weight: 700;
@@ -207,22 +336,18 @@
     .status-dot.ok { background: var(--ok); }
     .status-dot.err { background: var(--err); }
 
-    .header-user {
-      font-size: 12px;
+    .header-title {
+      font-size: 12.5px;
       color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
       border-left: 1px solid var(--line);
       padding-left: 8px;
+      max-width: 240px;
     }
 
-    .nav-actions {
-      display: flex;
-      align-items: center;
-      gap: 2px;
-      flex-shrink: 0;
-    }
+    .nav-actions { display: flex; align-items: center; gap: 2px; flex-shrink: 0; }
     .nav-btn {
       background: transparent;
       border: none;
@@ -234,12 +359,8 @@
       cursor: pointer;
       white-space: nowrap;
     }
-    .nav-btn:hover {
-      background: var(--subtle);
-      color: var(--wine);
-    }
+    .nav-btn:hover { background: var(--subtle); color: var(--wine); }
 
-    /* Active State Strip (only visible when non-default flags are active) */
     .state-strip {
       flex-shrink: 0;
       display: none;
@@ -255,7 +376,6 @@
     }
     .state-strip.show { display: flex; }
 
-    /* Chat Canvas */
     #chat {
       flex: 1 1 auto;
       min-height: 0;
@@ -269,12 +389,17 @@
       background: var(--bg);
     }
 
-    /* Calm Editorial Empty State */
-    .empty {
-      margin: auto 0;
-      padding: 12px 4px;
-      max-width: 520px;
+    .chat-inner {
+      width: 100%;
+      max-width: 740px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      flex: 1;
     }
+
+    .empty { margin: auto 0; padding: 12px 4px; max-width: 520px; }
     .empty-kicker {
       font-size: 11.5px;
       font-weight: 700;
@@ -291,11 +416,7 @@
       line-height: 1.35;
       margin-bottom: 22px;
     }
-    .prompt-list {
-      display: flex;
-      flex-direction: column;
-      border-top: 1px solid var(--line);
-    }
+    .prompt-list { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
     .prompt-item {
       display: flex;
       align-items: center;
@@ -312,24 +433,10 @@
       cursor: pointer;
       transition: color 0.12s, padding-left 0.12s;
     }
-    .prompt-item:hover {
-      color: var(--wine);
-      padding-left: 4px;
-    }
-    .prompt-item span:last-child {
-      font-size: 12px;
-      color: var(--muted);
-      flex-shrink: 0;
-    }
+    .prompt-item:hover { color: var(--wine); padding-left: 4px; }
+    .prompt-item span:last-child { font-size: 12px; color: var(--muted); flex-shrink: 0; }
 
-    /* Messages */
-    .turn {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-      width: 100%;
-    }
+    .turn { display: flex; flex-direction: column; gap: 5px; min-width: 0; width: 100%; }
     .turn.user { align-items: flex-end; }
     .turn.assistant { align-items: flex-start; }
 
@@ -341,14 +448,12 @@
       overflow-wrap: anywhere;
       white-space: pre-wrap;
     }
-
     .turn.user .msg-body {
       background: var(--wine);
       color: #ffffff;
       padding: 10px 14px;
       border-radius: 10px 10px 3px 10px;
     }
-
     .turn.assistant .msg-body {
       max-width: 100%;
       width: 100%;
@@ -359,7 +464,6 @@
       padding: 13px 15px;
       border-radius: 4px 10px 10px 4px;
     }
-
     .msg-body code {
       background: var(--subtle);
       color: var(--wine);
@@ -368,10 +472,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 13px;
     }
-    .turn.user .msg-body code {
-      background: rgba(255, 255, 255, 0.18);
-      color: #ffffff;
-    }
+    .turn.user .msg-body code { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
 
     .code-wrap {
       margin: 10px 0;
@@ -442,13 +543,13 @@
     }
     @keyframes blink { 50% { opacity: 0; } }
 
-    /* Composer */
     .composer {
       flex-shrink: 0;
       padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
       background: var(--paper);
       border-top: 1px solid var(--line);
     }
+    .composer-inner { max-width: 740px; margin: 0 auto; }
     .composer-row {
       display: flex;
       align-items: flex-end;
@@ -459,17 +560,14 @@
       padding: 7px 8px 7px 12px;
       transition: border-color 0.14s, background 0.14s;
     }
-    .composer-row:focus-within {
-      border-color: var(--wine);
-      background: var(--paper);
-    }
+    .composer-row:focus-within { border-color: var(--wine); background: var(--paper); }
     #input {
       flex: 1;
       min-width: 0;
       background: transparent;
       border: none;
       color: var(--ink);
-      font-size: 16px; /* iOS 자동 확대 방지 */
+      font-size: 16px;
       line-height: 1.45;
       resize: none;
       max-height: 140px;
@@ -477,15 +575,9 @@
       padding: 3px 0;
     }
     #input::placeholder { color: #9c8d91; font-size: 14.5px; }
+    #sendBtn { padding: 8px 14px; font-size: 13.5px; border-radius: 7px; white-space: nowrap; }
 
-    #sendBtn {
-      padding: 8px 14px;
-      font-size: 13.5px;
-      border-radius: 7px;
-      white-space: nowrap;
-    }
-
-    /* Sheet / Modal (Bottom sheet on mobile, centered card on desktop) */
+    /* Sheets */
     .sheet-backdrop {
       position: fixed;
       inset: 0;
@@ -497,7 +589,6 @@
       z-index: 60;
     }
     .sheet-backdrop.open { display: flex; }
-
     .sheet {
       width: 100%;
       max-width: 440px;
@@ -516,11 +607,7 @@
       padding: 14px 18px;
       border-bottom: 1px solid var(--line);
     }
-    .sheet-head h3 {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-    }
+    .sheet-head h3 { font-size: 15px; font-weight: 700; color: var(--ink); }
     .sheet-body {
       padding: 16px 18px;
       overflow-y: auto;
@@ -536,13 +623,7 @@
       gap: 8px;
     }
 
-    .opt-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 6px 0;
-    }
+    .opt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
     .opt-label { font-size: 13.5px; font-weight: 500; color: var(--ink); }
     .opt-desc { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 
@@ -564,13 +645,13 @@
       border-radius: 5px;
       cursor: pointer;
     }
-    .seg button.active {
-      background: var(--wine);
-      color: #ffffff;
-      font-weight: 600;
-    }
+    .seg button.active { background: var(--wine); color: #ffffff; font-weight: 600; }
 
     .mem-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
       padding: 10px 0;
       border-bottom: 1px solid var(--line);
       font-size: 13px;
@@ -579,6 +660,29 @@
       word-break: break-word;
     }
     .mem-row:last-child { border-bottom: none; }
+    .mem-text { flex: 1; min-width: 0; }
+    .mem-del {
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .mem-del:hover { border-color: var(--wine); color: var(--wine); background: var(--wine-tint); }
+    .btn-danger-line {
+      background: var(--paper);
+      border: 1px solid var(--wine-line);
+      color: var(--wine);
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger-line:hover { background: var(--wine-tint); border-color: var(--wine); }
     .mem-kind {
       display: inline-block;
       font-size: 10.5px;
@@ -591,10 +695,23 @@
     }
     .divider { height: 1px; background: var(--line); }
 
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(82vw, 290px);
+        margin-left: 0 !important;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .header-title { display: none; }
+    }
+
     @media (max-width: 640px) {
-      .app { border-left: none; border-right: none; max-width: 100%; }
-      header { padding-left: 14px; padding-right: 12px; }
-      #chat { padding: 16px 14px 20px; gap: 14px; }
+      header { padding-left: 10px; padding-right: 10px; }
+      #chat { padding: 14px 12px 18px; }
       .msg-body { font-size: 14.5px; }
       .turn.user .msg-body { max-width: 88%; }
       .composer { padding: 8px 10px calc(10px + env(safe-area-inset-bottom)); }
@@ -616,7 +733,7 @@
       <div>
         <div class="gate-wordmark">APPLEPIE</div>
         <div class="gate-title">소유자 연결</div>
-        <div class="gate-sub">개인 기억 및 프로토콜 실행 전용</div>
+        <div class="gate-sub">대화 기록 동기화 · 개인 기억 · 프로토콜 실행</div>
       </div>
 
       <div id="gateErr" class="gate-err"></div>
@@ -636,52 +753,58 @@
     </form>
   </section>
 
-  <!-- 메인 채팅 -->
-  <div id="app" class="app hidden">
-    <header>
-      <div class="brand">
-        <span id="statusDot" class="status-dot" title="연결 상태"></span>
-        <div class="wordmark">Apple<span>Pie</span></div>
-        <div id="activeUserLabel" class="header-user">baeeuijin</div>
-      </div>
-      <div class="nav-actions">
-        <button class="nav-btn" id="memBtn" type="button">기억</button>
-        <button class="nav-btn" id="menuBtn" type="button">옵션</button>
-      </div>
-    </header>
+  <!-- 2단 워크스페이스 (왼쪽 대화 목록 + 오른쪽 채팅) -->
+  <div id="workspace" class="workspace hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-    <div id="stateStrip" class="state-strip"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-top">
+        <button id="newChatBtn" class="new-chat-btn" type="button">
+          <span>새 대화</span>
+          <span>+</span>
+        </button>
+        <input id="chatSearch" class="search-input" type="search" placeholder="대화 검색" />
+      </div>
+      <div class="chat-list-head">최근 대화</div>
+      <div id="chatList" class="chat-list"></div>
+      <div class="sidebar-foot">
+        <span id="sidebarUser">baeeuijin</span>
+        <span id="syncLabel">동기화됨</span>
+      </div>
+    </aside>
 
-    <main id="chat">
-      <div class="empty" id="welcomeBox">
-        <div class="empty-kicker">Personal Workspace</div>
-        <h1>무엇을 도와드릴까요.</h1>
-        <div class="prompt-list">
-          <button class="prompt-item" type="button" data-prompt="오늘 주요 뉴스 핵심만 정리해줘.">
-            <span>오늘 주요 뉴스 요약</span>
-            <span>실시간 조회</span>
-          </button>
-          <button class="prompt-item" type="button" data-prompt="파이썬으로 CSV 중복 제거하는 코드 작성해줘.">
-            <span>파이썬 코드 작성</span>
-            <span>개발</span>
-          </button>
-          <button class="prompt-item" type="button" data-prompt="실행 가능한 프로토콜 목록 알려줘.">
-            <span>등록된 프로토콜 확인</span>
-            <span>실행</span>
-          </button>
+    <div class="main-pane">
+      <header>
+        <div class="brand">
+          <button class="nav-btn" id="sidebarToggleBtn" type="button">목록</button>
+          <span id="statusDot" class="status-dot" title="연결 상태"></span>
+          <div class="wordmark">Apple<span>Pie</span></div>
+          <div id="activeChatTitle" class="header-title">새 대화</div>
         </div>
-      </div>
-    </main>
+        <div class="nav-actions">
+          <button class="nav-btn" id="memBtn" type="button">기억</button>
+          <button class="nav-btn" id="menuBtn" type="button">옵션</button>
+        </div>
+      </header>
 
-    <div class="composer">
-      <div class="composer-row">
-        <textarea id="input" rows="1" placeholder="메시지 입력"></textarea>
-        <button id="sendBtn" class="btn-primary" type="button">전송</button>
+      <div id="stateStrip" class="state-strip"></div>
+
+      <main id="chat">
+        <div id="chatInner" class="chat-inner"></div>
+      </main>
+
+      <div class="composer">
+        <div class="composer-inner">
+          <div class="composer-row">
+            <textarea id="input" rows="1" placeholder="메시지 입력"></textarea>
+            <button id="sendBtn" class="btn-primary" type="button">전송</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 옵션 드로어 -->
+  <!-- 옵션 시트 -->
   <div id="menuModal" class="sheet-backdrop">
     <div class="sheet">
       <div class="sheet-head">
@@ -690,9 +813,7 @@
       </div>
       <div class="sheet-body">
         <div class="opt-row">
-          <div>
-            <div class="opt-label">답변 길이</div>
-          </div>
+          <div><div class="opt-label">답변 길이</div></div>
           <div class="seg" id="lengthSeg">
             <button type="button" data-val="short">짧게</button>
             <button type="button" data-val="normal" class="active">보통</button>
@@ -700,18 +821,14 @@
             <button type="button" data-val="essay">장문</button>
           </div>
         </div>
-
         <div class="opt-row">
-          <div>
-            <div class="opt-label">웹 검색</div>
-          </div>
+          <div><div class="opt-label">웹 검색</div></div>
           <div class="seg" id="webSeg">
             <button type="button" data-val="auto" class="active">자동</button>
             <button type="button" data-val="on">항상</button>
             <button type="button" data-val="off">끄기</button>
           </div>
         </div>
-
         <div class="opt-row">
           <div>
             <div class="opt-label">프로토콜 실행</div>
@@ -722,7 +839,6 @@
             <button type="button" data-val="off">꺼짐</button>
           </div>
         </div>
-
         <div class="opt-row">
           <div>
             <div class="opt-label">비공개 대화</div>
@@ -733,23 +849,19 @@
             <button type="button" data-val="on">켜짐</button>
           </div>
         </div>
-
         <div class="opt-row">
-          <div>
-            <div class="opt-label">스트리밍 출력</div>
-          </div>
+          <div><div class="opt-label">스트리밍 출력</div></div>
           <div class="seg" id="streamSeg">
             <button type="button" data-val="on" class="active">켜짐</button>
             <button type="button" data-val="off">꺼짐</button>
           </div>
         </div>
-
         <div class="divider"></div>
-
         <div style="display:flex; gap:8px;">
-          <button class="btn-line" id="clearBtn" type="button" style="flex:1;">현재 대화 비우기</button>
+          <button class="btn-line" id="clearBtn" type="button" style="flex:1;">새 대화 시작</button>
           <button class="btn-line" id="logoutBtn" type="button" style="flex:1;">서버 연결 변경</button>
         </div>
+        <button class="btn-danger-line" id="deleteAllChatsBtn" type="button" style="width:100%;">대화 기록 전체 삭제</button>
       </div>
     </div>
   </div>
@@ -767,6 +879,10 @@
           <button class="btn-primary" id="addFactBtn" type="button" style="padding:9px 14px;">저장</button>
         </div>
         <div id="memList"></div>
+      </div>
+      <div class="sheet-foot" style="justify-content:space-between;">
+        <button class="btn-danger-line" id="clearAllMemBtn" type="button">내 기억 전체 삭제</button>
+        <button class="btn-line" id="closeMemFoot" type="button">닫기</button>
       </div>
     </div>
   </div>
@@ -803,13 +919,16 @@
       let u = (raw || "").trim();
       if (!u) return "";
       if (!/^https?:\/\//i.test(u)) u = "https://" + u;
-      u = u.replace(/\/+(translate|chat\/stream|chat|health|share)\/?$/i, "");
+      u = u.replace(/\/+(translate|chat\/stream|chat|health|share|chats)\/?$/i, "");
       return u.replace(/\/+$/, "");
     }
 
     const state = {
       apiBase: normalizeBaseUrl(localStorage.getItem(STORAGE_URL_KEY) || ""),
       userId: localStorage.getItem(STORAGE_USER_KEY) || OWNER_ID,
+      currentChatId: null,
+      chats: [],
+      serverChatsSupported: true,
       history: [],
       lengthMode: "normal",
       webMode: "auto",
@@ -822,14 +941,63 @@
 
     const $ = (id) => document.getElementById(id);
     const gateEl = $("gate");
-    const appEl = $("app");
+    const wsEl = $("workspace");
+    const sidebarEl = $("sidebar");
+    const sidebarBackdrop = $("sidebarBackdrop");
+    const chatListEl = $("chatList");
+    const chatSearchEl = $("chatSearch");
     const gateErr = $("gateErr");
     const gateUrl = $("gateUrl");
     const gateUser = $("gateUser");
     const gateSubmit = $("gateSubmit");
     const chatEl = $("chat");
+    const chatInner = $("chatInner");
     const inputEl = $("input");
     const sendBtn = $("sendBtn");
+
+    function localStoreKey() {
+      return `applepie_local_chats_owner_${state.userId}`;
+    }
+
+    function readLocalChats() {
+      try {
+        return JSON.parse(localStorage.getItem(localStoreKey()) || "[]");
+      } catch { return []; }
+    }
+
+    function writeLocalChats(list) {
+      try {
+        localStorage.setItem(localStoreKey(), JSON.stringify(list.slice(0, 60)));
+      } catch {}
+    }
+
+    function formatShortDate(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return "";
+      const now = new Date();
+      if (d.toDateString() === now.toDateString()) {
+        return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      }
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    }
+
+    function isMobileViewport() { return window.innerWidth <= 860; }
+
+    function closeMobileSidebar() {
+      sidebarEl.classList.remove("open");
+      sidebarBackdrop.classList.remove("open");
+    }
+
+    function toggleSidebar() {
+      if (isMobileViewport()) {
+        const opening = !sidebarEl.classList.contains("open");
+        sidebarEl.classList.toggle("open", opening);
+        sidebarBackdrop.classList.toggle("open", opening);
+      } else {
+        sidebarEl.classList.toggle("collapsed");
+      }
+    }
 
     function updateStateStrip() {
       const notes = [];
@@ -842,13 +1010,8 @@
       }
       if (!state.enableProtocols) notes.push("프로토콜 꺼짐");
       const strip = $("stateStrip");
-      if (notes.length) {
-        strip.textContent = notes.join("  ·  ");
-        strip.classList.add("show");
-      } else {
-        strip.textContent = "";
-        strip.classList.remove("show");
-      }
+      if (notes.length) { strip.textContent = notes.join("  ·  "); strip.classList.add("show"); }
+      else { strip.textContent = ""; strip.classList.remove("show"); }
     }
 
     function bindSeg(id, onPick) {
@@ -869,6 +1032,206 @@
     bindSeg("privateSeg", (v) => (state.privateMode = v === "on"));
     bindSeg("streamSeg", (v) => (state.useStream = v === "on"));
 
+    function renderWelcome() {
+      chatInner.innerHTML = `
+        <div class="empty" id="welcomeBox">
+          <div class="empty-kicker">Personal Workspace</div>
+          <h1>무엇을 도와드릴까요.</h1>
+          <div class="prompt-list">
+            <button class="prompt-item" type="button" data-prompt="오늘 주요 뉴스 핵심만 정리해줘.">
+              <span>오늘 주요 뉴스 요약</span>
+              <span>실시간 조회</span>
+            </button>
+            <button class="prompt-item" type="button" data-prompt="파이썬으로 CSV 중복 제거하는 코드 작성해줘.">
+              <span>파이썬 코드 작성</span>
+              <span>개발</span>
+            </button>
+            <button class="prompt-item" type="button" data-prompt="실행 가능한 프로토콜 목록 알려줘.">
+              <span>등록된 프로토콜 확인</span>
+              <span>실행</span>
+            </button>
+          </div>
+        </div>
+      `;
+      chatInner.querySelectorAll(".prompt-item").forEach((btn) => {
+        btn.addEventListener("click", () => sendMessage(btn.dataset.prompt));
+      });
+    }
+
+    function startNewChat() {
+      if (state.abortCtrl) state.abortCtrl.abort();
+      state.currentChatId = null;
+      state.history = [];
+      $("activeChatTitle").textContent = "새 대화";
+      renderWelcome();
+      renderChatList();
+      closeMobileSidebar();
+      $("menuModal").classList.remove("open");
+    }
+
+    function renderChatList() {
+      const q = (chatSearchEl.value || "").trim().toLowerCase();
+      const filtered = state.chats.filter((c) => !q || (c.title || "").toLowerCase().includes(q));
+      if (!filtered.length) {
+        chatListEl.innerHTML = `<div class="chat-empty-note">${q ? "검색 결과가 없습니다." : "아직 저장된 대화가 없습니다."}</div>`;
+        return;
+      }
+
+      chatListEl.innerHTML = "";
+      filtered.forEach((c) => {
+        const item = document.createElement("div");
+        item.className = "chat-item" + (c.id === state.currentChatId ? " active" : "");
+
+        const main = document.createElement("div");
+        main.className = "chat-item-main";
+        main.innerHTML =
+          `<div class="chat-item-title">${escapeHtml(c.title || "새 대화")}</div>` +
+          `<div class="chat-item-date">${escapeHtml(formatShortDate(c.updated_at))}</div>`;
+        main.onclick = () => openChat(c.id);
+
+        const acts = document.createElement("div");
+        acts.className = "chat-item-acts";
+
+        const renBtn = document.createElement("button");
+        renBtn.className = "mini-act";
+        renBtn.type = "button";
+        renBtn.textContent = "이름";
+        renBtn.onclick = (e) => { e.stopPropagation(); renameChat(c.id, c.title); };
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "mini-act";
+        delBtn.type = "button";
+        delBtn.textContent = "삭제";
+        delBtn.onclick = (e) => { e.stopPropagation(); deleteChat(c.id); };
+
+        acts.appendChild(renBtn);
+        acts.appendChild(delBtn);
+        item.appendChild(main);
+        item.appendChild(acts);
+        chatListEl.appendChild(item);
+      });
+    }
+
+    async function fetchChatList() {
+      try {
+        const res = await fetch(`${state.apiBase}/chats?user_id=${encodeURIComponent(state.userId)}&limit=80`);
+        if (res.status === 404) {
+          state.serverChatsSupported = false;
+          state.chats = readLocalChats();
+          $("syncLabel").textContent = "로컬 저장";
+          renderChatList();
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        state.serverChatsSupported = true;
+        state.chats = d.chats || [];
+        $("syncLabel").textContent = "서버 동기화";
+        renderChatList();
+      } catch {
+        state.chats = readLocalChats();
+        $("syncLabel").textContent = "로컬 저장";
+        renderChatList();
+      }
+    }
+
+    async function openChat(chatId) {
+      if (state.abortCtrl) state.abortCtrl.abort();
+      let chatObj = null;
+      if (state.serverChatsSupported) {
+        try {
+          const res = await fetch(`${state.apiBase}/chats/${encodeURIComponent(chatId)}?user_id=${encodeURIComponent(state.userId)}`);
+          if (res.ok) chatObj = await res.json();
+        } catch {}
+      }
+      if (!chatObj) {
+        chatObj = readLocalChats().find((c) => c.id === chatId) || null;
+      }
+      if (!chatObj) return;
+
+      state.currentChatId = chatObj.id;
+      state.history = [];
+      $("activeChatTitle").textContent = chatObj.title || "대화";
+      chatInner.innerHTML = "";
+
+      const msgs = chatObj.messages || [];
+      let lastUserText = "";
+      msgs.forEach((m) => {
+        if (m.role === "user") {
+          lastUserText = m.content || "";
+          appendMessage("user", lastUserText, m.meta || "");
+        } else if (m.role === "assistant") {
+          const aText = m.content || "";
+          appendMessage("assistant", aText, m.meta || "", lastUserText);
+          if (lastUserText && aText) {
+            state.history.push({ user: lastUserText, assistant: aText });
+          }
+        }
+      });
+      if (state.history.length > 10) state.history = state.history.slice(-10);
+      if (!msgs.length) renderWelcome();
+      renderChatList();
+      closeMobileSidebar();
+      scrollToBottom();
+    }
+
+    async function renameChat(chatId, oldTitle) {
+      const next = prompt("새 대화 제목을 입력하세요.", oldTitle || "");
+      if (!next || !next.trim()) return;
+      const clean = next.trim();
+      if (state.serverChatsSupported) {
+        try {
+          await fetch(`${state.apiBase}/chats/${encodeURIComponent(chatId)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ user_id: state.userId, title: clean }),
+          });
+        } catch {}
+      }
+      const locals = readLocalChats();
+      const target = locals.find((c) => c.id === chatId);
+      if (target) { target.title = clean; writeLocalChats(locals); }
+      const item = state.chats.find((c) => c.id === chatId);
+      if (item) item.title = clean;
+      if (state.currentChatId === chatId) $("activeChatTitle").textContent = clean;
+      renderChatList();
+    }
+
+    async function deleteChat(chatId) {
+      if (!confirm("이 대화 기록을 삭제할까요?")) return;
+      if (state.serverChatsSupported) {
+        try {
+          await fetch(`${state.apiBase}/chats/${encodeURIComponent(chatId)}?user_id=${encodeURIComponent(state.userId)}`, {
+            method: "DELETE",
+          });
+        } catch {}
+      }
+      writeLocalChats(readLocalChats().filter((c) => c.id !== chatId));
+      state.chats = state.chats.filter((c) => c.id !== chatId);
+      if (state.currentChatId === chatId) startNewChat();
+      else renderChatList();
+    }
+
+    function saveTurnLocally(chatId, userText, assistantText, userMeta, assistantMeta) {
+      const locals = readLocalChats();
+      const now = new Date().toISOString();
+      let c = locals.find((x) => x.id === chatId);
+      if (!c) {
+        const title = userText.length > 32 ? userText.slice(0, 32) + "..." : userText;
+        c = { id: chatId, title, created_at: now, updated_at: now, messages: [] };
+        locals.unshift(c);
+      }
+      c.messages.push({ role: "user", content: userText, meta: userMeta, timestamp: now });
+      c.messages.push({ role: "assistant", content: assistantText, meta: assistantMeta, timestamp: now });
+      c.updated_at = now;
+      locals.sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+      writeLocalChats(locals);
+      if (!state.serverChatsSupported) {
+        state.chats = locals;
+        renderChatList();
+      }
+    }
+
     function showGateError(msg) {
       if (!msg) { gateErr.textContent = ""; gateErr.classList.remove("show"); }
       else { gateErr.textContent = msg; gateErr.classList.add("show"); }
@@ -876,19 +1239,22 @@
 
     function openGate() {
       $("menuModal").classList.remove("open");
+      closeMobileSidebar();
       gateUser.value = state.userId || OWNER_ID;
       gateUrl.value = state.apiBase || "";
       showGateError("");
-      appEl.classList.add("hidden");
+      wsEl.classList.add("hidden");
       gateEl.classList.remove("hidden");
     }
 
-    function enterApp() {
-      $("activeUserLabel").textContent = state.userId;
+    async function enterApp() {
+      $("sidebarUser").textContent = state.userId;
       $("statusDot").className = "status-dot ok";
       gateEl.classList.add("hidden");
-      appEl.classList.remove("hidden");
+      wsEl.classList.remove("hidden");
       updateStateStrip();
+      renderWelcome();
+      await fetchChatList();
     }
 
     async function verifyAndEnter(url, uid) {
@@ -906,9 +1272,11 @@
         await res.json();
         state.apiBase = cleanUrl;
         state.userId = cleanUid;
+        state.currentChatId = null;
+        state.history = [];
         localStorage.setItem(STORAGE_URL_KEY, cleanUrl);
         localStorage.setItem(STORAGE_USER_KEY, cleanUid);
-        enterApp();
+        await enterApp();
         return true;
       } catch (e) {
         showGateError(`연결 실패 (${e.message}). 서버 주소와 실행 상태를 확인해 주세요.`);
@@ -944,7 +1312,6 @@
         );
         return `@@CODEBLOCK_${idx}@@`;
       });
-
       safe = escapeHtml(safe);
       safe = safe.replace(/`([^`\n]+)`/g, "<code>$1</code>");
       safe = safe.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
@@ -970,6 +1337,7 @@
 
       const body = document.createElement("div");
       body.className = "msg-body";
+      body.dataset.raw = text;
       if (role === "assistant") body.innerHTML = renderMarkdown(text);
       else body.textContent = text;
       turn.appendChild(body);
@@ -1001,7 +1369,7 @@
       }
 
       turn.appendChild(foot);
-      chatEl.appendChild(turn);
+      chatInner.appendChild(turn);
       scrollToBottom();
       return { turn, body, footSpan };
     }
@@ -1016,7 +1384,7 @@
         inputEl.style.height = "auto";
       }
 
-      if (rawMsg === "/clear") { clearChat(); return; }
+      if (rawMsg === "/clear") { startNewChat(); return; }
       if (rawMsg.startsWith("/remember ")) {
         const fact = rawMsg.slice("/remember ".length).trim();
         await saveFact(fact);
@@ -1030,13 +1398,19 @@
         turnWeb = "on";
       }
 
-      appendMessage("user", rawMsg, state.privateMode ? "비공개" : "");
+      const userMeta = state.privateMode ? "비공개" : "";
+      appendMessage("user", rawMsg, userMeta);
       const aiMsg = appendMessage("assistant", "", "응답 중", rawMsg);
       aiMsg.body.classList.add("cursor");
+
+      if (!state.currentChatId) {
+        $("activeChatTitle").textContent = rawMsg.length > 28 ? rawMsg.slice(0, 28) + "..." : rawMsg;
+      }
 
       const payload = {
         message: rawMsg,
         user_id: state.userId,
+        chat_id: state.currentChatId,
         allow_global_train: state.privateMode ? false : null,
         history: state.history.slice(-8),
         length_mode: state.lengthMode,
@@ -1052,6 +1426,7 @@
 
       const t0 = performance.now();
       let fullReply = "";
+      let returnedChatId = state.currentChatId;
 
       try {
         if (state.useStream) {
@@ -1062,6 +1437,8 @@
             signal: ctrl.signal,
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const hdrCid = res.headers.get("X-Chat-Id");
+          if (hdrCid) returnedChatId = hdrCid;
 
           const reader = res.body.getReader();
           const decoder = new TextDecoder("utf-8");
@@ -1083,6 +1460,7 @@
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
+          if (data.chat_id) returnedChatId = data.chat_id;
           fullReply = (data.reply || "").trim();
         }
 
@@ -1094,6 +1472,11 @@
         if (fullReply.trim()) {
           state.history.push({ user: rawMsg, assistant: fullReply.trim() });
           if (state.history.length > 10) state.history = state.history.slice(-10);
+
+          if (!returnedChatId) returnedChatId = `local_${Date.now()}`;
+          state.currentChatId = returnedChatId;
+          saveTurnLocally(returnedChatId, rawMsg, fullReply.trim(), userMeta, `${sec}s`);
+          if (state.serverChatsSupported) fetchChatList();
         }
       } catch (err) {
         if (err.name === "AbortError") {
@@ -1110,13 +1493,6 @@
         sendBtn.classList.remove("stop");
         scrollToBottom();
       }
-    }
-
-    function clearChat() {
-      $("menuModal").classList.remove("open");
-      state.history = [];
-      chatEl.innerHTML = "";
-      appendMessage("assistant", "현재 대화를 비웠습니다. 장기 기억은 유지됩니다.", "초기화");
     }
 
     async function saveFact(fact) {
@@ -1143,14 +1519,68 @@
           listEl.innerHTML = `<div class="mem-row" style="color:var(--muted);">저장된 기억이 없습니다.</div>`;
           return;
         }
-        listEl.innerHTML = items.map((it) => {
+        listEl.innerHTML = "";
+        items.forEach((it) => {
           const isFact = it.kind === "fact";
           const txt = isFact ? it.fact : `Q: ${it.user || ""}\nA: ${it.assistant || ""}`;
-          return `<div class="mem-row"><span class="mem-kind">${isFact ? "사실" : "대화"}</span>${escapeHtml(txt).replace(/\n/g, "<br>")}</div>`;
-        }).join("");
+          const row = document.createElement("div");
+          row.className = "mem-row";
+          const textDiv = document.createElement("div");
+          textDiv.className = "mem-text";
+          textDiv.innerHTML = `<span class="mem-kind">${isFact ? "사실" : "대화"}</span>${escapeHtml(txt).replace(/\n/g, "<br>")}`;
+          row.appendChild(textDiv);
+          if (it.hash) {
+            const delBtn = document.createElement("button");
+            delBtn.className = "mem-del";
+            delBtn.type = "button";
+            delBtn.textContent = "삭제";
+            delBtn.onclick = () => deleteMemoryItem(it.hash);
+            row.appendChild(delBtn);
+          }
+          listEl.appendChild(row);
+        });
       } catch (e) {
         listEl.innerHTML = `<div class="mem-row" style="color:var(--err);">조회 실패: ${escapeHtml(e.message)}</div>`;
       }
+    }
+
+    async function deleteMemoryItem(entryHash) {
+      try {
+        const res = await fetch(
+          `${state.apiBase}/memory/${encodeURIComponent(entryHash)}?user_id=${encodeURIComponent(state.userId)}`,
+          { method: "DELETE" }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        loadMemories();
+      } catch (e) {
+        alert("기억 삭제 실패: " + e.message);
+      }
+    }
+
+    async function clearAllMemories() {
+      if (!confirm(`${state.userId} 계정의 모든 장기 기억을 삭제할까요?`)) return;
+      try {
+        const res = await fetch(
+          `${state.apiBase}/memory?user_id=${encodeURIComponent(state.userId)}`,
+          { method: "DELETE" }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        loadMemories();
+      } catch (e) {
+        alert("전체 기억 삭제 실패: " + e.message);
+      }
+    }
+
+    async function deleteAllChats() {
+      if (!confirm(`${state.userId} 계정의 모든 대화 기록을 삭제할까요?`)) return;
+      if (state.serverChatsSupported) {
+        try {
+          await fetch(`${state.apiBase}/chats?user_id=${encodeURIComponent(state.userId)}`, { method: "DELETE" });
+        } catch {}
+      }
+      writeLocalChats([]);
+      state.chats = [];
+      startNewChat();
     }
 
     function openFeedbackModal(promptText, rejectedText) {
@@ -1160,12 +1590,16 @@
       $("fbModal").classList.add("open");
     }
 
-    // 배경 클릭 시 시트 닫기
     ["menuModal", "memModal", "fbModal"].forEach((id) => {
       $(id).addEventListener("click", (e) => {
         if (e.target === $(id)) $(id).classList.remove("open");
       });
     });
+
+    $("sidebarToggleBtn").addEventListener("click", toggleSidebar);
+    sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+    $("newChatBtn").addEventListener("click", startNewChat);
+    chatSearchEl.addEventListener("input", renderChatList);
 
     sendBtn.addEventListener("click", () => sendMessage());
     inputEl.addEventListener("keydown", (e) => {
@@ -1178,11 +1612,14 @@
 
     $("menuBtn").addEventListener("click", () => $("menuModal").classList.add("open"));
     $("closeMenu").addEventListener("click", () => $("menuModal").classList.remove("open"));
-    $("clearBtn").addEventListener("click", clearChat);
+    $("clearBtn").addEventListener("click", startNewChat);
     $("logoutBtn").addEventListener("click", openGate);
+    $("deleteAllChatsBtn").addEventListener("click", deleteAllChats);
 
     $("memBtn").addEventListener("click", () => { $("memModal").classList.add("open"); loadMemories(); });
     $("closeMem").addEventListener("click", () => $("memModal").classList.remove("open"));
+    $("closeMemFoot").addEventListener("click", () => $("memModal").classList.remove("open"));
+    $("clearAllMemBtn").addEventListener("click", clearAllMemories);
     $("addFactBtn").addEventListener("click", async () => {
       const val = $("newFactInput").value.trim();
       if (!val) return;
@@ -1213,10 +1650,6 @@
       }
     });
 
-    document.querySelectorAll(".prompt-item").forEach((btn) => {
-      btn.addEventListener("click", () => sendMessage(btn.dataset.prompt));
-    });
-
     if (state.apiBase) {
       verifyAndEnter(state.apiBase, state.userId).then((ok) => { if (!ok) openGate(); });
     } else {
@@ -1225,4 +1658,3 @@
   </script>
 </body>
 </html>
-
